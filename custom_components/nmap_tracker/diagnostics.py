@@ -7,10 +7,23 @@ from homeassistant.const import CONF_EXCLUDE
 from homeassistant.core import HomeAssistant
 
 from . import NmapTrackerConfigEntry
-from .const import CONF_HOSTS_EXCLUDE, CONF_MAC_EXCLUDE
+from .const import (
+    CONF_HOSTS_EXCLUDE,
+    CONF_MAC_EXCLUDE,
+    CONF_OPENWRT_PASSWORD,
+    CONF_OPENWRT_URL,
+    CONF_OPENWRT_USERNAME,
+)
 
 # The scanned ranges stay visible to check that a device's subnet is covered
-TO_REDACT = {CONF_EXCLUDE, CONF_HOSTS_EXCLUDE, CONF_MAC_EXCLUDE}
+TO_REDACT = {
+    CONF_EXCLUDE,
+    CONF_HOSTS_EXCLUDE,
+    CONF_MAC_EXCLUDE,
+    CONF_OPENWRT_PASSWORD,
+    CONF_OPENWRT_URL,
+    CONF_OPENWRT_USERNAME,
+}
 
 
 async def async_get_config_entry_diagnostics(

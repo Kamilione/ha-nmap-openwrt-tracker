@@ -1,0 +1,85 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "These hosts are already configured."
+    },
+    "error": {
+      "cannot_connect": "Could not read host hints. Check the URL, certificate, and availability of the router’s ubus endpoint.",
+      "invalid_auth": "The router rejected the username or password.",
+      "invalid_hosts": "Invalid hosts",
+      "invalid_url": "Enter an HTTP or HTTPS base URL without credentials, a query, or a fragment.",
+      "password_required": "Enter the password to use these connection settings.",
+      "permission_denied": "The account needs permission to call luci-rpc getHostHints."
+    },
+    "step": {
+      "openwrt": {
+        "data": {
+          "openwrt_expiration": "Cache expiration (seconds)",
+          "openwrt_password": "OpenWrt password",
+          "openwrt_refresh_interval": "Cache refresh interval (seconds)",
+          "openwrt_url": "OpenWrt base URL",
+          "openwrt_username": "OpenWrt username",
+          "openwrt_verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "openwrt_url": "Use the router’s base URL, such as https://router.example. HTTP sends credentials in clear text."
+        },
+        "description": "Use an account with read access to luci-rpc getHostHints. Home Assistant checks the connection before saving.",
+        "title": "OpenWrt MAC cache"
+      },
+      "user": {
+        "data": {
+          "home_interval": "Minimum minutes between scans of active devices",
+          "hosts_exclude": "IP addresses or ranges to exclude",
+          "hosts_list": "IP addresses or ranges to scan",
+          "mac_exclude": "MAC addresses to exclude",
+          "openwrt_enabled": "Use the OpenWrt IP-to-MAC cache",
+          "scan_options": "Nmap scan options"
+        },
+        "description": "Enter IP addresses, networks in CIDR notation, or address ranges to scan. The OpenWrt cache only helps identify devices that Nmap finds online."
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "cannot_connect": "Could not read host hints. Check the URL, certificate, and availability of the router’s ubus endpoint.",
+      "invalid_auth": "The router rejected the username or password.",
+      "invalid_hosts": "Invalid hosts",
+      "invalid_url": "Enter an HTTP or HTTPS base URL without credentials, a query, or a fragment.",
+      "password_required": "Enter the password to use these connection settings.",
+      "permission_denied": "The account needs permission to call luci-rpc getHostHints."
+    },
+    "step": {
+      "init": {
+        "data": {
+          "consider_home": "Seconds to wait before marking a device away",
+          "home_interval": "Minimum minutes between scans of active devices",
+          "hosts_exclude": "IP addresses or ranges to exclude",
+          "hosts_list": "IP addresses or ranges to scan",
+          "mac_exclude": "MAC addresses to exclude",
+          "openwrt_enabled": "Use the OpenWrt IP-to-MAC cache",
+          "scan_options": "Nmap scan options",
+          "interval_seconds": "Scan interval (seconds)"
+        },
+        "description": "Enter IP addresses, networks in CIDR notation, or address ranges to scan. The OpenWrt cache only helps identify devices that Nmap finds online."
+      },
+      "openwrt": {
+        "data": {
+          "openwrt_expiration": "Cache expiration (seconds)",
+          "openwrt_password": "OpenWrt password",
+          "openwrt_refresh_interval": "Cache refresh interval (seconds)",
+          "openwrt_url": "OpenWrt base URL",
+          "openwrt_username": "OpenWrt username",
+          "openwrt_verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "openwrt_password": "Leave blank to keep the saved password if the URL, username, and certificate setting are unchanged.",
+          "openwrt_url": "Use the router’s base URL, such as https://router.example. HTTP sends credentials in clear text."
+        },
+        "description": "Use an account with read access to luci-rpc getHostHints. Home Assistant checks the connection before saving.",
+        "title": "OpenWrt MAC cache"
+      }
+    }
+  },
+  "title": "Nmap Tracker"
+}

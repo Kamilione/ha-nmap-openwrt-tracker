@@ -34,12 +34,16 @@ from .const import (
     CONF_HOSTS_EXCLUDE,
     CONF_HOSTS_LIST,
     CONF_MAC_EXCLUDE,
+    CONF_OPENWRT_ENABLED,
+    CONF_OPENWRT_PASSWORD,
     CONF_OPTIONS,
     DOMAIN,
     NMAP_TRACKER_DATA,
     PLATFORMS,
     TRACKER_SCAN_INTERVAL,
 )
+from .mac_cache import MacCache, async_remove_cache, async_setup_cache
+from .openwrt import pop_openwrt_connection
 
 type NmapTrackerConfigEntry = ConfigEntry[NmapDeviceScanner]
 
@@ -93,6 +97,13 @@ _LOGGER = logging.getLogger(__name__)
 
 async def async_setup_entry(hass: HomeAssistant, entry: NmapTrackerConfigEntry) -> None:
     """Set up Nmap Tracker from a config entry."""
+    # Early custom builds kept the connection in options. Core exports those
+    # options in diagnostics if the custom component is later removed.
+    if CONF_OPENWRT_PASSWORD in entry.options:
+        options = dict(entry.options)
+        data = {**entry.data, **pop_openwrt_connection(options)}
+        hass.config_entries.async_update_entry(entry, data=data, options=options)
+
     if (devices := hass.data.get(NMAP_TRACKER_DATA)) is None:
         devices = hass.data[NMAP_TRACKER_DATA] = NmapTrackedDevices()
     scanner = NmapDeviceScanner(hass, entry, devices)
@@ -108,6 +119,13 @@ async def async_unload_entry(
     await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
 
     _async_untrack_devices(hass, entry)
+
+
+async def async_remove_entry(
+    hass: HomeAssistant, entry: NmapTrackerConfigEntry
+) -> None:
+    """Remove any persistent OpenWrt cache for this entry."""
+    await async_remove_cache(hass, entry.entry_id)
 
 
 async def async_migrate_entry(
@@ -187,6 +205,8 @@ class NmapDeviceScanner:
         self._exclude = None
         self._mac_exclude = None
         self._scan_interval = None
+        self._mac_cache: MacCache | None = None
+        self._mac_conflicts: dict[str, tuple[str, str]] = {}
 
         self._known_mac_addresses: dict[str, str] = {}
         self._finished_first_scan = False
@@ -210,6 +230,8 @@ class NmapDeviceScanner:
                 seconds=cv.positive_float(config[CONF_CONSIDER_HOME])
             )
         self._scan_lock = asyncio.Lock()
+        if config.get(CONF_OPENWRT_ENABLED, False):
+            self._mac_cache = await async_setup_cache(self._hass, self._entry)
         if self._hass.state is CoreState.running:
             await self._async_start_scanner()
             return
@@ -397,6 +419,40 @@ class NmapDeviceScanner:
         async_dispatcher_send(self._hass, signal_device_update(formatted_mac), False)
         del self.devices.ipv4_last_mac[ipv4]
 
+    async def _async_resolve_mac(self, ipv4: str, nmap_mac: str | None) -> str | None:
+        """Identify a host that Nmap has already reported as up."""
+        cached_mac = None
+        if self._mac_cache is not None:
+            cached_mac = self._mac_cache.get_mac(ipv4)
+            native = format_mac(nmap_mac) if nmap_mac else None
+            cached = format_mac(cached_mac) if cached_mac else None
+            if native and cached and native != cached:
+                conflict = (native, cached)
+                if self._mac_conflicts.get(ipv4) != conflict:
+                    self._mac_conflicts[ipv4] = conflict
+                    _LOGGER.warning(
+                        "MAC mismatch for %s: Nmap=%s, OpenWrt=%s. Using Nmap result",
+                        ipv4,
+                        nmap_mac,
+                        cached_mac,
+                    )
+            else:
+                self._mac_conflicts.pop(ipv4, None)
+
+        mac: str | None
+        if nmap_mac:
+            mac, source = nmap_mac, "Nmap"
+        elif cached_mac:
+            mac, source = cached_mac, "OpenWrt cache"
+        else:
+            mac = await self._hass.async_add_executor_job(
+                partial(get_mac_address, ip=ipv4)
+            )
+            source = "getmac"
+        if self._mac_cache is not None and mac:
+            _LOGGER.debug("Resolved MAC for %s via %s", ipv4, source)
+        return mac
+
     async def _async_run_nmap_scan(self):
         """Scan the network for devices and dispatch events."""
         result = await self._hass.async_add_executor_job(self._run_nmap_scan)
@@ -412,12 +468,7 @@ class NmapDeviceScanner:
             if status["state"] != "up":
                 self._async_device_offline(ipv4, reason, now)
                 continue
-            # Mac address only returned if nmap ran as root
-            mac = info["addresses"].get(
-                "mac"
-            ) or await self._hass.async_add_executor_job(
-                partial(get_mac_address, ip=ipv4)
-            )
+            mac = await self._async_resolve_mac(ipv4, info["addresses"].get("mac"))
             if mac is None:
                 self._async_device_offline(ipv4, "No MAC address found", now)
                 _LOGGER.warning("No MAC address found for %s", ipv4)
