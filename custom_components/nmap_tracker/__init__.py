@@ -1,3 +1,4 @@
+# Modified from Home Assistant Core 2026.12.2 to resolve missing MACs via OpenWrt.
 """The Nmap Tracker integration."""
 
 import asyncio

@@ -1,0 +1,15 @@
+Nmap Tracker with OpenWrt MAC Lookup
+
+This integration is based on Nmap Tracker from Home Assistant Core 2026.12.2
+by the Home Assistant contributors, licensed under the Apache License 2.0.
+https://github.com/home-assistant/core/tree/2026.12.2/homeassistant/components/nmap_tracker
+
+Changes made in this project
+
+- __init__.py, config_flow.py, const.py and diagnostics.py were modified to
+  support the optional OpenWrt IP-to-MAC cache and protect connection details.
+- manifest.json was modified to set the custom version, maintainer,
+  documentation and issue tracker.
+- strings.json was modified to update the scan settings and add OpenWrt
+  setup instructions and error messages. translations/en.json contains
+  the resulting English text.

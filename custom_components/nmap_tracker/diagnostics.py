@@ -1,3 +1,4 @@
+# Modified from Home Assistant Core 2026.12.2 to redact OpenWrt connection details.
 """Diagnostics support for Nmap Tracker."""
 
 from typing import Any

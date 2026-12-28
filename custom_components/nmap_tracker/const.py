@@ -1,3 +1,4 @@
+# Modified from Home Assistant Core 2026.12.2 to add OpenWrt cache settings.
 """The Nmap Tracker integration."""
 
 from typing import TYPE_CHECKING, Final

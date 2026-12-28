@@ -1,3 +1,4 @@
+# Modified from Home Assistant Core 2026.12.2 to configure the OpenWrt cache.
 """Config flow for Nmap Tracker integration."""
 
 from ipaddress import ip_address, ip_network, summarize_address_range
