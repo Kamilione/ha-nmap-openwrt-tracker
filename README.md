@@ -16,6 +16,25 @@ This custom component is based on Home Assistant Core 2026.12.2. It keeps the
 `nmap_tracker` domain, so it reuses the existing config entries, device registry
 connections and entity unique IDs.
 
+**Installing this component [replaces the built-in Nmap Tracker](https://www.home-assistant.io/integrations/marketplace/#when-an-installation-replaces-a-built-in-integration)
+for all entries.** Home Assistant Core updates will no longer update Nmap Tracker.
+
+<!-- ha-marketplace:exclude-start -->
+
+## Install the integration
+
+[![Open Nmap Tracker with OpenWrt MAC Lookup in the Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Kamilione&repository=ha-nmap-openwrt-tracker&category=integration)
+
+Sign in to Home Assistant as an administrator and click the badge above.
+Connect GitHub if prompted, add this repository, then select **Install**.
+Confirm the replacement of the built-in Nmap Tracker and restart Home Assistant.
+
+For a manual installation, copy the entire `custom_components/nmap_tracker/`
+directory, including `translations/en.json`, to
+`<config>/custom_components/nmap_tracker/` and restart Home Assistant.
+
+<!-- ha-marketplace:exclude-end -->
+
 ## Set up the OpenWrt account
 
 The router must expose its ubus JSON-RPC endpoint to Home Assistant and provide
@@ -68,21 +87,16 @@ to anyone able to observe the connection.
 
 ## Enable the cache in Home Assistant
 
-1. Copy the full directory, including `translations/en.json`, to
-   `<config>/custom_components/nmap_tracker/` and restart Home Assistant.
-   The [same-domain override](https://contributors.home-assistant.io/core/integrations/file-structure/)
-   applies to all Nmap Tracker entries. Review the local copy when upgrading
-   Core, since changes to the built-in integration will no longer apply.
-2. Open **Settings → Devices & services → Nmap Tracker**. Configure an existing
+1. Open **Settings → Devices & services → Nmap Tracker**. Configure an existing
    entry or add one. Keep the desired scan ranges and exclusions in Nmap.
-3. Enable **Use the OpenWrt IP-to-MAC cache** and continue. Enter the router's
+2. Enable **Use the OpenWrt IP-to-MAC cache** and continue. Enter the router's
    base URL (for example `https://router.example`), username `ha-nmap` and the
    original password. The integration appends `/ubus`. Use the final URL
    directly because requests do not follow redirects.
-4. Leave certificate verification enabled. The defaults refresh every 300
+3. Leave certificate verification enabled. The defaults refresh every 300
    seconds and expire mappings after 900 seconds. A longer expiration than
    refresh interval allows the cache to survive missed polls.
-5. Submit to check login and permission to read host hints. When changing
+4. Submit to check login and permission to read host hints. When changing
    timing alone, leave the password blank to reuse the saved value. Changing
    the URL, username or certificate setting requires entering it again.
    Disabling the feature removes the router settings without contacting it.
@@ -102,8 +116,9 @@ existing upgrade from 1.1. The custom manifest version is independent of it.
 1. To clear the saved router credentials, disable the cache on each enabled
    entry before reverting. This step is optional. Core ignores the extra
    settings if they remain.
-2. Keep the Nmap Tracker entries in **Devices & services**. Move the
-   `nmap_tracker` folder outside `custom_components` and restart Home Assistant.
+2. Keep the Nmap Tracker entries in **Devices & services**. Uninstall the
+   component from the Marketplace or, for a manual installation, move the
+   `nmap_tracker` folder outside `custom_components`. Restart Home Assistant.
 3. Check that the existing trackers still have their original entity IDs.
    Clients whose MACs were available only from OpenWrt may no longer be
    identifiable across routed networks. Core ignores any remaining cache files.
