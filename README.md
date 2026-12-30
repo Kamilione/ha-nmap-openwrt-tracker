@@ -2,22 +2,36 @@
 
 ## ABOUT
 
-This is a custom version of the built-in Nmap Tracker (`nmap_tracker`) in
-Home Assistant OS (HAOS). It adds a MAC address lookup for networks
-where an OpenWrt device acts as a bridge between the LAN and IoT devices.
+**The problem**
 
-The lookup is off by default. When you enable it, the integration polls the
-OpenWrt router for IP-to-MAC mappings and caches them locally. The default
-refresh interval is five minutes. If Nmap finds a device online but can't
-determine its MAC address, the integration looks up the device's IP address
-in the cache.
+When your local network has a separate subnet (for e.g. IoT devices, 
+with access from the main subnet), then the Home Assistant’s built-in 
+Nmap Tracker will be able to detect the other subnet devices by ping, 
+but will fail to resolve their MAC addresses. The logs then show
+`No MAC address found for x.x.x.x` for each affected IP address.
 
-This custom component is based on Home Assistant Core 2026.12.2. It keeps the
-`nmap_tracker` domain, so it reuses the existing config entries, device registry
-connections and entity unique IDs.
+Reason: [ARP](https://www.rfc-editor.org/rfc/rfc826.html) requests stay on the local
+network segment. Your router connects to both subnets, so it can
+resolve MAC addresses of the other subnet.
 
-**Installing this component [replaces the built-in Nmap Tracker](https://www.home-assistant.io/integrations/marketplace/#when-an-installation-replaces-a-built-in-integration)
-for all entries.** Home Assistant Core updates will no longer update Nmap Tracker.
+**The solution**
+
+This version adds **MAC address lookup via OpenWrt** to Home Assistant Core’s
+[Nmap Tracker](https://www.home-assistant.io/integrations/nmap_tracker/).
+
+The lookup is off by default. When enabled, the tracker calls
+`luci-rpc.getHostHints` via `/ubus` and caches IP-to-MAC mappings locally.
+The default polling interval is five minutes and can be changed in the UI.
+If Nmap detects an online device but can’t resolve its MAC address, the
+tracker looks up its IP address in the cache.
+
+The integration keeps the `nmap_tracker` domain to reuse your existing
+settings, device registry connections and entity unique IDs.
+
+**This component [replaces the built-in tracker](https://www.home-assistant.io/integrations/marketplace/#when-an-installation-replaces-a-built-in-integration)
+for all entries.** Home Assistant Core updates no longer apply to this tracker.
+Update it through the Marketplace or copy the matching release’s `nmap_tracker`
+folder into `custom_components/`.
 
 <!-- ha-marketplace:exclude-start -->
 
