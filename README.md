@@ -33,6 +33,8 @@ for all entries.** Home Assistant Core updates no longer apply to this tracker.
 Update it through the Marketplace or copy the matching release’s `nmap_tracker`
 folder into `custom_components/`.
 
+See the [version history](CHANGELOG.md) for changes in each release.
+
 <!-- ha-marketplace:exclude-start -->
 
 ## Install the integration

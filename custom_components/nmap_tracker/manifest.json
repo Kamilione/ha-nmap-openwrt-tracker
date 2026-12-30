@@ -11,5 +11,5 @@
   "issue_tracker": "https://github.com/Kamilione/ha-nmap-openwrt-tracker/issues",
   "loggers": ["nmap"],
   "requirements": ["netmap==0.7.0.2", "getmac==0.9.6", "aiooui==0.1.11"],
-  "version": "2026.12.2.1"
+  "version": "2026.12.3.1"
 }
