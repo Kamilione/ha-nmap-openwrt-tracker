@@ -30,8 +30,8 @@ settings, device registry connections and entity unique IDs.
 
 **This component [replaces the built-in tracker](https://www.home-assistant.io/integrations/marketplace/#when-an-installation-replaces-a-built-in-integration)
 for all entries.** Home Assistant Core updates no longer apply to this tracker.
-Update it through the Marketplace or copy the matching release’s `nmap_tracker`
-folder into `custom_components/`.
+Update it through the Marketplace or manually copy the matching [release](https://github.com/Kamilione/ha-nmap-openwrt-tracker/releases) (`nmap_tracker`
+folder) to your `custom_components/`.
 
 See the [version history](CHANGELOG.md) for changes in each release.
 
